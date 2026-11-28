@@ -512,3 +512,41 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
   });
       }
+
+
+// تثبيت تطبيق KING SHRYAN
+let deferredInstallPrompt = null;
+const installAppButton = document.getElementById("install-app-button");
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
+if (installAppButton) {
+  installAppButton.addEventListener("click", async () => {
+    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+      alert("تطبيق شريان الملك مثبت بالفعل على جهازك.");
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      return;
+    }
+
+    const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isAppleMobile) {
+      alert("لتثبيت التطبيق: اضغط على زر المشاركة في المتصفح، ثم اختر «إضافة إلى الشاشة الرئيسية».");
+    } else {
+      alert("لتثبيت التطبيق: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+    }
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  if (installAppButton) installAppButton.innerHTML = "<span aria-hidden=\"true\">✓</span> تم تثبيت التطبيق";
+});
