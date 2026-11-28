@@ -1,4 +1,4 @@
-const CACHE_NAME = 'king-shryan-v3';
+const CACHE_NAME = 'king-shryan-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,40 +7,29 @@ const ASSETS = [
   './css/main.css',
   './css/player.css',
   './css/themes.css',
-  './js/app.js'
+  './js/app.js',
+  './icon-192(2).png',
+  './icon-512(2).png'
 ];
 
-// تثبيت وتحميل الملفات
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
 });
 
-// تفعيل ومسح الكاش القديم
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+    caches.keys().then((keys) => Promise.all(
+      keys.map((key) => key !== CACHE_NAME ? caches.delete(key) : Promise.resolve())
+    ))
   );
   self.clients.claim();
 });
 
-// جلب الملفات
 self.addEventListener('fetch', (e) => {
   e.respondWith(
-    caches.match(e.request).then((response) => {
-      return response || fetch(e.request);
-    })
+    caches.match(e.request).then((response) => response || fetch(e.request))
   );
 });
