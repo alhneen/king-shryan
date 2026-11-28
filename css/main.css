@@ -444,3 +444,52 @@ button {
 .install-app-button:active {
   transform: scale(.97);
 }
+
+
+/* تثبيت إطار التطبيق ومنع تحرك الصفحة للأعلى والأسفل */
+html,
+body {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+#home-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: 120px;
+  scrollbar-width: none;
+}
+
+#home-view::-webkit-scrollbar,
+.library-view::-webkit-scrollbar {
+  display: none;
+}
+
+.library-view {
+  position: fixed;
+  top: 0;
+  bottom: 65px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 26px);
+  max-width: 674px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: 125px;
+  background: #080808;
+  scrollbar-width: none;
+}
+
+.player,
+.bottom-nav {
+  flex-shrink: 0;
+}
