@@ -24,9 +24,14 @@
 <header class="royal-header">
   <img src="file_0000000058d88210ac383ce942e0d7bb.png"
        class="royal-logo" alt="شعار شريان الملك">
-  <button id="install-app-button" class="install-app-button" type="button" aria-label="تثبيت تطبيق شريان الملك">
-    <span aria-hidden="true">⬇</span> تثبيت التطبيق
-  </button>
+  <div class="header-menu">
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="header-menu-panel">☰</button>
+    <div id="header-menu-panel" class="header-menu-panel hidden">
+      <button id="install-app-button" class="install-app-button" type="button" aria-label="تثبيت تطبيق شريان الملك">
+        <span aria-hidden="true">⬇</span> تثبيت التطبيق
+      </button>
+    </div>
+  </div>
   <h1>KING SHRYAN</h1>
   <p>مرحباً بكم في عالم شريان الملك</p>
   <span>موسيقى نيالا بين يديك · مكتبتك الموسيقية</span>
@@ -129,6 +134,27 @@
 
 <script src="js/app.js?v=6"></script>
 <script>
+  // قائمة أعلى الشاشة
+  const menuToggle = document.getElementById("menu-toggle");
+  const menuPanel = document.getElementById("header-menu-panel");
+  menuToggle.addEventListener("click", () => {
+    const isOpen = !menuPanel.classList.contains("hidden");
+    menuPanel.classList.toggle("hidden", isOpen);
+    menuToggle.setAttribute("aria-expanded", String(!isOpen));
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".header-menu")) {
+      menuPanel.classList.add("hidden");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      menuPanel.classList.add("hidden");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
   // Firefox for Android does not expose the Chromium install prompt event.
   const installButton = document.getElementById("install-app-button");
   const isFirefoxAndroid = /android/i.test(navigator.userAgent) && /firefox/i.test(navigator.userAgent);
