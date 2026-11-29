@@ -493,3 +493,50 @@ body {
 .bottom-nav {
   flex-shrink: 0;
 }
+
+
+/* قائمة أعلى الشاشة وزر الثلاثة خطوط */
+.royal-header {
+  position: relative;
+  padding-top: 48px;
+}
+
+.header-menu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 30;
+  direction: rtl;
+}
+
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #80632f;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #211a0e, #111);
+  color: var(--gold-light);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.header-menu-panel {
+  position: absolute;
+  top: 49px;
+  right: 0;
+  min-width: 185px;
+  padding: 8px;
+  border: 1px solid #80632f;
+  border-radius: 12px;
+  background: #15120d;
+  box-shadow: 0 8px 24px #000b;
+}
+
+.header-menu-panel .install-app-button {
+  display: none;
+  width: 100%;
+  margin: 0;
+  white-space: nowrap;
+}
