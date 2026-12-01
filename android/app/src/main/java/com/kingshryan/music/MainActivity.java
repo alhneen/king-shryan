@@ -64,8 +64,8 @@ public class MainActivity extends Activity {
             if (controller != null && controller.getMediaItemCount() > 0) {
                 long pos = controller.getCurrentPosition(), dur = controller.getDuration();
                 if (dur > 0) {
-                    progress.setMax((int)Math.min(Integer.MAX_VALUE, dur));
-                    progress.setProgress((int)pos);
+                    progress.setMax(1000);
+                    progress.setProgress((int)Math.max(0, Math.min(1000, (pos * 1000L) / dur)));
                     currentTime.setText(time(pos));
                     durationText.setText(time(dur));
                 }
@@ -108,6 +108,9 @@ public class MainActivity extends Activity {
         content.setPadding(dp(15), dp(10), dp(15), dp(14));
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        buildPlayer();
+        root.addView(playerPanel, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout nav = new LinearLayout(this);
         nav.setGravity(Gravity.CENTER);
@@ -368,8 +371,6 @@ public class MainActivity extends Activity {
             items.add(new MediaItem.Builder().setMediaId(String.valueOf(s.id)).setUri(s.uri).setMediaMetadata(meta).build());
         }
         controller.setMediaItems(items, index, 0); controller.prepare(); controller.play();
-        buildPlayer();
-        if (playerPanel.getParent() == null) { LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.topMargin = dp(8); content.addView(playerPanel, pp); }
         updateNowPlaying();
     }
     private void togglePlayback() {
