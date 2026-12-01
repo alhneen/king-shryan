@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         currentView = "home";
         content.removeAllViews();
         ImageView logo = new ImageView(this);
-        try { logo.setImageResource(R.drawable.app_icon); } catch (Exception ignored) {}
+        try { logo.setImageResource(R.drawable.royal_logo); } catch (Exception ignored) {}
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(dp(116), dp(116));
         logoLp.gravity = Gravity.CENTER;
