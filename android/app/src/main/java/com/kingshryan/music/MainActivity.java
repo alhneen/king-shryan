@@ -368,7 +368,7 @@ public class MainActivity extends Activity {
         }
         controller.setMediaItems(items, index, 0); controller.prepare(); controller.play();
         buildPlayer();
-        if (playerPanel.getParent() == null) root.addView(playerPanel, new LinearLayout.LayoutParams(-1, -2));
+        if (playerPanel.getParent() == null) { LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2); pp.topMargin = dp(8); content.addView(playerPanel, pp); }
         updateNowPlaying();
     }
     private void togglePlayback() {
