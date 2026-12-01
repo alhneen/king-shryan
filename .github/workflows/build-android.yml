@@ -23,6 +23,8 @@ jobs:
                     rm -f android/app/src/main/res/drawable/5789588938778415445.jpg
             mv android/app/src/main/res/drawable/app_icon.jpg.jpg android/app/src/main/res/drawable/app_icon.jpg
           fi
+      - name: Restore original royal logo
+        run: cp file_0000000058d88210ac383ce942e0d7bb.png android/app/src/main/res/drawable/royal_logo.png
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
