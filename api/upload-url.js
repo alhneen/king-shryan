@@ -38,7 +38,8 @@ module.exports = async function handler(req, res) {
 
   try {
     const cleanName = fileName.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]/gu, "_");
-    const key = "songs/" + Date.now() + "-" + crypto.randomBytes(5).toString("hex") + "-" + cleanName;
+    const artist = String(body.artist || "KING SHRYAN").trim().slice(0,80).replace(/[^\\p{L}\\p{N} _-]/gu, "_") || "KING SHRYAN";
+    const key = "songs/" + artist + "/" + Date.now() + "-" + crypto.randomBytes(5).toString("hex") + "-" + cleanName;
     const uploadUrl = presignedPutUrl(cfg, key);
     return res.status(200).json({ ok: true, uploadUrl, key, contentType });
   } catch (error) {
