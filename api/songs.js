@@ -167,11 +167,13 @@ async function listAudioObjects(cfg) {
     for (const block of blocks) {
       const key = xmlValue(block, "Key");
       if (!key || !AUDIO_EXTENSIONS.test(key)) continue;
-      const fileName = key.split("/").pop();
+      const parts = key.split("/");
+      const fileName = parts.pop();
+      const artist = parts.length > 1 ? parts[parts.length - 1] : "KING SHRYAN";
       songs.push({
         id: key,
         title: fileName.replace(/\.[^.]+$/, ""),
-        artist: "KING SHRYAN",
+        artist,
         url: presignedGetUrl(cfg, key)
       });
     }
