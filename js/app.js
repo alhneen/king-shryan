@@ -1,6 +1,6 @@
 const audio = document.getElementById("audio-player");
 
-let kingSongs = [];
+let kingSongs = [];\nlet kingLoadError = "";
 let phoneSongs = [];
 let currentSongs = [];
 let currentIndex = -1;
@@ -20,12 +20,21 @@ const $ = id => document.getElementById(id);
 
 async function loadCatalog() {
   try {
-    const response = await fetch("catalog.json");
+    const response = await fetch("/api/songs", { cache: "no-store" });
     const data = await response.json();
-    kingSongs = data.songs || [];
+    if (!response.ok || !data.ok) {
+      throw new Error(data.message || data.error || "B2_UNAVAILABLE");
+    }
+    kingSongs = Array.isArray(data.songs) ? data.songs : [];
+    kingLoadError = "";
     showView("home");
+    renderSongs(kingSongs, "king-songs");
   } catch (error) {
-    $("king-songs").textContent = "تعذر تحميل مكتبة شريان الملك";
+    kingSongs = [];
+    kingLoadError = "مكتبة شريان الملك غير متصلة حالياً. يلزم إكمال إعداد التخزين الخاص.";
+    const container = $("king-songs");
+    if (container) container.textContent = kingLoadError;
+    showView("home");
   }
 }
 
