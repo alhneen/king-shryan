@@ -25,8 +25,12 @@
   <img src="file_0000000058d88210ac383ce942e0d7bb.png"
        class="royal-logo" alt="شعار شريان الملك">
   <div class="header-menu">
-    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="header-menu-panel">☰</button>
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="المزيد من الخيارات" aria-expanded="false" aria-controls="header-menu-panel">⋮</button>
     <div id="header-menu-panel" class="header-menu-panel hidden">
+      <button class="menu-item" data-view="settings" type="button"><span>⚙</span> الإعدادات</button>
+      <button class="menu-item" data-view="options" type="button"><span>✦</span> خيارات التطبيق</button>
+      <button class="menu-item" data-view="about" type="button"><span>♛</span> حول التطبيق</button>
+      <button class="menu-item" data-view="distribution" type="button"><span>⬆</span> مكتب التوزيع</button>
       <button id="install-app-button" class="install-app-button" type="button" aria-label="تثبيت تطبيق شريان الملك">
         <span aria-hidden="true">⬇</span> تثبيت التطبيق
       </button>
@@ -106,6 +110,39 @@
   <button id="create-playlist">＋ إنشاء قائمة جديدة</button>
   <div id="playlists-content"></div>
 </section>
+<section id="settings-view" class="library-view hidden utility-view">
+  <div class="utility-heading"><span>⚙</span><div><h2>الإعدادات</h2><p>تحكم في مكتبتك وتجربتك</p></div></div>
+  <div class="utility-card">
+    <h3>إدارة المكتبة</h3>
+    <button id="clear-favorites" class="utility-action">إفراغ قائمة المفضلة <span>♡</span></button>
+    <button id="clear-playlists" class="utility-action">حذف جميع قوائم التشغيل <span>☷</span></button>
+  </div>
+  <div class="utility-card">
+    <h3>مظهر التطبيق</h3>
+    <div class="setting-row"><div><strong>المظهر الملكي</strong><small>أسود وذهبي</small></div><span class="setting-status">مفعّل</span></div>
+    <div class="setting-row"><div><strong>لغة التطبيق</strong><small>العربية</small></div><span class="setting-status">العربية</span></div>
+  </div>
+</section>
+<section id="options-view" class="library-view hidden utility-view">
+  <div class="utility-heading"><span>✦</span><div><h2>خيارات التطبيق</h2><p>خصص طريقة استماعك للموسيقى</p></div></div>
+  <div class="utility-card">
+    <div class="setting-row"><div><strong>التشغيل العشوائي</strong><small>ابدأ التشغيل العشوائي من زر المشغل</small></div><button id="option-shuffle" class="option-switch" type="button" role="switch" aria-checked="false">إيقاف</button></div>
+    <div class="setting-row"><div><strong>تكرار الأغنية</strong><small>تكرار الأغنية الحالية عند انتهائها</small></div><button id="option-repeat" class="option-switch" type="button" role="switch" aria-checked="false">إيقاف</button></div>
+  </div>
+  <p class="utility-note">يمكنك تغيير هذه الخيارات في أي وقت.</p>
+</section>
+<section id="about-view" class="library-view hidden utility-view">
+  <div class="about-emblem">♛</div>
+  <h2 class="about-title">KING SHRYAN</h2>
+  <p class="about-subtitle">شريان الملك · مكتبتك الموسيقية</p>
+  <div class="utility-card about-card">
+    <p>منصة موسيقية تجمع أغانيك ومختاراتك في تجربة بطابع ملكي.</p>
+    <div class="setting-row"><strong>الإصدار</strong><span class="setting-status">BETA</span></div>
+    <div class="setting-row"><strong>التخزين</strong><span class="setting-status">خاص وآمن</span></div>
+    <div class="setting-row"><strong>الهوية</strong><span class="setting-status">KING SHRYAN</span></div>
+  </div>
+  <p class="about-footer">صُنع لعشاق الموسيقى ♡</p>
+</section>
 <section id="distribution-view" class="library-view hidden" style="padding:20px;margin:16px;background:#111;border:1px solid #80652d;border-radius:16px">
   <h2 style="color:#e5c16d">⬆ مكتب التوزيع</h2>
   <p>ارفع الأغاني لتظهر في مكتبة شريان الملك للجميع.</p>
@@ -151,7 +188,7 @@
   <button data-view="playlists">♫<small>قوائمي</small></button>
 </nav>
 
-<script src="js/app.js?v=7"></script>
+<script src="js/app.js?v=8"></script>
 <script>
   // قائمة أعلى الشاشة
   const menuToggle = document.getElementById("menu-toggle");
