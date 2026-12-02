@@ -1,6 +1,7 @@
 const audio = document.getElementById("audio-player");
 
-let kingSongs = [];\nlet kingLoadError = "";
+let kingSongs = [];
+let kingLoadError = "";
 let phoneSongs = [];
 let currentSongs = [];
 let currentIndex = -1;
