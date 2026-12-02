@@ -71,6 +71,11 @@
       <small>أنشئ مجموعاتك الموسيقية</small>
       <span class="card-action">قوائمي <b>←</b></span>
     </button>
+    <button class="category-card" data-view="distribution" style="border-color:#9b7934">
+      <span class="card-icon">⬆</span><strong>مكتب التوزيع</strong>
+      <small>رفع أغاني جديدة إلى المكتبة</small>
+      <span class="card-action">فتح مكتب التوزيع <b>←</b></span>
+    </button>
   </div>
   <section class="featured-banner">
     <span class="featured-crown">♛</span>
@@ -100,6 +105,20 @@
   <h2>☷ قوائم التشغيل</h2>
   <button id="create-playlist">＋ إنشاء قائمة جديدة</button>
   <div id="playlists-content"></div>
+</section>
+<section id="distribution-view" class="library-view hidden" style="padding:20px;margin:16px;background:#111;border:1px solid #80652d;border-radius:16px">
+  <h2 style="color:#e5c16d">⬆ مكتب التوزيع</h2>
+  <p>ارفع الأغاني لتظهر في مكتبة شريان الملك للجميع.</p>
+  <form id="distribution-upload-form" style="display:grid;gap:12px">
+    <label for="distribution-pin">رمز مكتب التوزيع</label>
+    <input id="distribution-pin" type="password" inputmode="numeric" required placeholder="أدخل الرمز">
+    <label for="distribution-artist">اسم الفنان</label>
+    <input id="distribution-artist" type="text" placeholder="اسم الفنان" value="KING SHRYAN">
+    <label for="distribution-audio-file">ملف الأغنية</label>
+    <input id="distribution-audio-file" type="file" accept="audio/*" required>
+    <button id="distribution-upload-submit" type="submit" style="padding:13px;background:#d4af37;color:#111;border:0;border-radius:10px;font-weight:bold">رفع الأغنية</button>
+    <p id="distribution-upload-status" role="status" aria-live="polite"></p>
+  </form>
 </section>
 
 <section class="player hidden" id="player">
