@@ -535,7 +535,13 @@ if (distributionForm) distributionForm.addEventListener("submit", async event =>
     const result = await fetch(data.uploadUrl,{method:"PUT",headers:{"Content-Type":file.type||"application/octet-stream"},body:file});
     if (!result.ok) throw new Error("فشل رفع الملف إلى التخزين (HTTP "+result.status+"). قد يحتاج إعداد CORS لحاوية التخزين.");
     status.textContent = "تم الرفع. جارٍ تحديث المكتبة...";
-    await 
+    await loadCatalog();
+    status.textContent = "تم رفع الأغنية وإضافتها للمكتبة.";
+    document.getElementById("distribution-audio-file").value = "";
+  } catch (error) { status.textContent = error.message || "تعذر رفع الأغنية."; }
+  finally { submit.disabled = false; }
+});
+
 const clearFavoritesButton = $("clear-favorites");
 if (clearFavoritesButton) clearFavoritesButton.addEventListener("click", () => {
   if (!confirm("هل تريد إفراغ قائمة المفضلة؟")) return;
@@ -544,6 +550,7 @@ if (clearFavoritesButton) clearFavoritesButton.addEventListener("click", () => {
   showView("favorites");
   alert("تم إفراغ المفضلة.");
 });
+
 const clearPlaylistsButton = $("clear-playlists");
 if (clearPlaylistsButton) clearPlaylistsButton.addEventListener("click", () => {
   if (!confirm("هل تريد حذف جميع قوائم التشغيل؟")) return;
@@ -552,6 +559,7 @@ if (clearPlaylistsButton) clearPlaylistsButton.addEventListener("click", () => {
   renderPlaylists();
   alert("تم حذف قوائم التشغيل.");
 });
+
 function setOptionSwitch(id, enabled) {
   const button = $(id);
   if (!button) return;
@@ -559,16 +567,19 @@ function setOptionSwitch(id, enabled) {
   button.textContent = enabled ? "مفعّل" : "إيقاف";
   button.classList.toggle("is-on", enabled);
 }
+
 let optionShuffle = localStorage.getItem("kingOptionShuffle") === "true";
 let optionRepeat = localStorage.getItem("kingOptionRepeat") === "true";
 setOptionSwitch("option-shuffle", optionShuffle);
 setOptionSwitch("option-repeat", optionRepeat);
+
 $("option-shuffle")?.addEventListener("click", () => {
   optionShuffle = !optionShuffle;
   shuffleEnabled = optionShuffle;
   localStorage.setItem("kingOptionShuffle", String(optionShuffle));
   setOptionSwitch("option-shuffle", optionShuffle);
 });
+
 $("option-repeat")?.addEventListener("click", () => {
   optionRepeat = !optionRepeat;
   repeatMode = optionRepeat ? 2 : 0;
@@ -577,12 +588,6 @@ $("option-repeat")?.addEventListener("click", () => {
   $("repeat-btn").textContent = optionRepeat ? "🔂" : "🔁";
 });
 
-loadCatalog();
-    status.textContent = "تم رفع الأغنية وإضافتها للمكتبة.";
-    document.getElementById("distribution-audio-file").value = "";
-  } catch (error) { status.textContent = error.message || "تعذر رفع الأغنية."; }
-  finally { submit.disabled = false; }
-});
 loadCatalog();
 
 if ("serviceWorker" in navigator) {
