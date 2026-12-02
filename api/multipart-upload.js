@@ -88,7 +88,7 @@ function enc(v) {
 }
 function canonicalQuery(params) {
   return Object.keys(params).map(k => [enc(k),enc(params[k])])
-    .sort((a,b) => a[0].localeCompare(b[0]))
+    .sort((a,b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)
     .map(x => x[0] + "=" + x[1]).join("&");
 }
 function hash(v) { return crypto.createHash("sha256").update(v).digest("hex"); }
