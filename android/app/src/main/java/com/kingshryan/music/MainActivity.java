@@ -17,6 +17,11 @@ import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.PopupMenu;
+import android.widget.EditText;
+import android.text.InputType;
+import android.app.AlertDialog;
+import android.widget.Switch;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -101,6 +106,18 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(BG);
         setContentView(root);
 
+        LinearLayout toolbar = new LinearLayout(this);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        toolbar.setPadding(dp(14), dp(6), dp(10), dp(6));
+        toolbar.setBackgroundColor(Color.rgb(13,13,13));
+        TextView brand = text("KING SHRYAN", 17, PALE_GOLD, true);
+        toolbar.addView(brand, new LinearLayout.LayoutParams(0, dp(46), 1));
+        Button menuButton = playerButton("⋮");
+        menuButton.setTextSize(27);
+        toolbar.addView(menuButton, new LinearLayout.LayoutParams(dp(48), dp(46)));
+        menuButton.setOnClickListener(v -> showMainMenu(menuButton));
+        root.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(54)));
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         content = new LinearLayout(this);
@@ -121,6 +138,208 @@ public class MainActivity extends Activity {
         addNav(nav, "♡", "المفضلة", "favorites");
         addNav(nav, "♫", "قوائمي", "playlists");
         root.addView(nav, new LinearLayout.LayoutParams(-1, dp(62)));
+    }
+
+
+    private void showMainMenu(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(0, 1, 1, "الإعدادات");
+        menu.getMenu().add(0, 2, 2, "خيارات التطبيق");
+        menu.getMenu().add(0, 3, 3, "المظهر واللغة");
+        menu.getMenu().add(0, 4, 4, "الصوت ومؤقت النوم");
+        menu.getMenu().add(0, 5, 5, "مكتبتي الموسيقية");
+        menu.getMenu().add(0, 6, 6, "الأغاني المفضلة");
+        menu.getMenu().add(0, 7, 7, "قوائم التشغيل");
+        menu.getMenu().add(0, 8, 8, "البث المباشر");
+        menu.getMenu().add(0, 9, 9, "مكتب التوزيع 🔒");
+        menu.getMenu().add(0, 10, 10, "حول KING SHRYAN");
+        menu.getMenu().add(0, 11, 11, "سياسة الخصوصية");
+        menu.getMenu().add(0, 12, 12, "مشاركة التطبيق");
+        menu.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case 1: showSettings(); return true;
+                case 2: showAppOptions(); return true;
+                case 3: showAppearanceOptions(); return true;
+                case 4: showAudioOptions(); return true;
+                case 5: openSection("king"); return true;
+                case 6: openSection("favorites"); return true;
+                case 7: openSection("playlists"); return true;
+                case 8: showInfoScreen("البث المباشر", "سيتم تفعيل البث المباشر بعد ربط مصدر بث مرخّص ومستقر."); return true;
+                case 9: showDistributionLogin(); return true;
+                case 10: showAbout(); return true;
+                case 11: showInfoScreen("سياسة الخصوصية", "يحترم KING SHRYAN خصوصيتك. تُستخدم صلاحية ملفات الصوت لعرض الأغاني الموجودة على هاتفك وتشغيلها."); return true;
+                case 12:
+                    try {
+                        android.content.Intent share = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                        share.setType("text/plain");
+                        share.putExtra(android.content.Intent.EXTRA_TEXT, "KING SHRYAN - شريان الملك");
+                        startActivity(android.content.Intent.createChooser(share, "مشاركة KING SHRYAN"));
+                    } catch (Exception ignored) {}
+                    return true;
+            }
+            return false;
+        });
+        menu.show();
+    }
+
+    private void prepareUtilityScreen(String title) {
+        content.removeAllViews();
+        currentView = "utility";
+        addText(content, "‹  " + title, 21, PALE_GOLD, true);
+        space(content, 12);
+    }
+
+    private void addUtilityRow(String title, String subtitle, Runnable action) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(13), dp(10), dp(13), dp(10));
+        row.setBackground(round(PANEL, Color.rgb(85,64,31), 12));
+        addText(row, title, 14, PALE_GOLD, true);
+        addText(row, subtitle, 11, Color.rgb(195,185,165), false);
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.bottomMargin = dp(8);
+        content.addView(row, lp);
+        row.setOnClickListener(v -> action.run());
+    }
+
+    private void addSettingSwitch(String title, String key, boolean defaultValue) {
+        Switch toggle = new Switch(this);
+        toggle.setText(title);
+        toggle.setTextColor(PALE_GOLD);
+        toggle.setTextSize(14);
+        toggle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        toggle.setChecked(getPreferences(MODE_PRIVATE).getBoolean(key, defaultValue));
+        toggle.setOnCheckedChangeListener((button, checked) ->
+                getPreferences(MODE_PRIVATE).edit().putBoolean(key, checked).apply());
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.bottomMargin = dp(10);
+        content.addView(toggle, lp);
+    }
+
+    private void showSettings() {
+        prepareUtilityScreen("الإعدادات");
+        addText(content, "المظهر", 15, GOLD, true);
+        addSettingSwitch("الوضع الليلي", "setting_dark", true);
+        addSettingSwitch("تقليل الحركة والمؤثرات", "setting_reduce_motion", false);
+        addText(content, "التشغيل", 15, GOLD, true);
+        addSettingSwitch("استمرار التشغيل عند الانتقال بين الأقسام", "setting_keep_playing", true);
+        addSettingSwitch("استعادة آخر حالة تشغيل", "setting_restore_playback", false);
+        addText(content, "الإشعارات", 15, GOLD, true);
+        addSettingSwitch("إشعارات الأغاني الجديدة", "setting_new_music_notifications", true);
+        addSettingSwitch("إشعارات البث المباشر", "setting_live_notifications", true);
+        addUtilityRow("اللغة", "العربية حالياً", () -> showInfoScreen("اللغة", "واجهة التطبيق الحالية باللغة العربية. ستضاف خيارات اللغات في تحديث لاحق."));
+    }
+
+    private void showAppOptions() {
+        prepareUtilityScreen("خيارات التطبيق");
+        addSettingSwitch("التشغيل العشوائي", "option_shuffle", false);
+        addSettingSwitch("تكرار قائمة التشغيل", "option_repeat_list", false);
+        addSettingSwitch("إظهار الأغاني المخفية", "option_show_hidden", false);
+        addUtilityRow("مسح سجل الاستماع", "إزالة سجل الاستماع المحفوظ على هذا الجهاز", () ->
+                new AlertDialog.Builder(this).setTitle("مسح سجل الاستماع")
+                        .setMessage("لا يوجد سجل استماع سحابي مرتبط حالياً. يمكنك متابعة استخدام التطبيق.")
+                        .setPositiveButton("حسناً", null).show());
+        addUtilityRow("إعادة ضبط تفضيلات التطبيق", "إعادة مفاتيح الخيارات إلى قيمها الافتراضية", () -> {
+            getPreferences(MODE_PRIVATE).edit().clear().apply();
+            Toast.makeText(this, "تمت إعادة ضبط التفضيلات المحلية", Toast.LENGTH_SHORT).show();
+            showSettings();
+        });
+    }
+
+    private void showAppearanceOptions() {
+        prepareUtilityScreen("المظهر واللغة");
+        addSettingSwitch("الوضع الليلي", "setting_dark", true);
+        addUtilityRow("اللون الملكي", "الأسود والذهبي", () -> Toast.makeText(this, "تم اعتماد الأسود والذهبي", Toast.LENGTH_SHORT).show());
+        addUtilityRow("لغة التطبيق", "العربية", () -> showInfoScreen("اللغة", "اللغة العربية هي اللغة المتاحة حالياً."));
+    }
+
+    private void showAudioOptions() {
+        prepareUtilityScreen("الصوت ومؤقت النوم");
+        addUtilityRow("جودة الصوت", "تعتمد على جودة ملف الأغنية الأصلي", () ->
+                showInfoScreen("جودة الصوت", "يتم تشغيل الملف بجودته الأصلية؛ لا نغيّر جودة الملف."));
+        addUtilityRow("مؤقت إيقاف الموسيقى", "إيقاف التشغيل بعد مدة محددة", () -> {
+            String[] choices = {"15 دقيقة", "30 دقيقة", "45 دقيقة", "60 دقيقة"};
+            new AlertDialog.Builder(this).setTitle("مؤقت إيقاف الموسيقى")
+                    .setItems(choices, (dialog, which) -> {
+                        int minutes = (which + 1) * 15;
+                        new Handler().postDelayed(() -> {
+                            if (controller != null) controller.pause();
+                            Toast.makeText(this, "تم إيقاف الموسيقى بواسطة المؤقت", Toast.LENGTH_SHORT).show();
+                        }, minutes * 60L * 1000L);
+                        Toast.makeText(this, "تم ضبط المؤقت على " + choices[which], Toast.LENGTH_SHORT).show();
+                    }).show();
+        });
+        addSettingSwitch("التشغيل التلقائي للأغنية التالية", "setting_autoplay", true);
+    }
+
+    private void showAbout() {
+        prepareUtilityScreen("حول KING SHRYAN");
+        addCenteredText("♛", 42, PALE_GOLD, true);
+        addCenteredText("KING SHRYAN", 24, PALE_GOLD, true);
+        addCenteredText("شريان الملك", 16, WHITE, true);
+        space(content, 12);
+        addUtilityRow("نبذة عن التطبيق", "مكتبتك الموسيقية للاستماع إلى الأغاني وإدارة المفضلة وقوائم التشغيل.", () -> {});
+        addUtilityRow("الإصدار", "الإصدار التجريبي · BETA", () -> {});
+        addUtilityRow("حقوق الملكية", "© KING SHRYAN", () -> {});
+        addUtilityRow("التواصل مع مكتب التوزيع", "قنوات التواصل الرسمية ستضاف لاحقاً", () ->
+                Toast.makeText(this, "لم تتم إضافة وسيلة تواصل بعد", Toast.LENGTH_SHORT).show());
+    }
+
+    private void showInfoScreen(String title, String message) {
+        prepareUtilityScreen(title);
+        addText(content, message, 14, WHITE, false);
+    }
+
+    private void showDistributionLogin() {
+        String savedHash = getPreferences(MODE_PRIVATE).getString("distribution_pin_hash", null);
+        boolean firstSetup = savedHash == null;
+        EditText pin = new EditText(this);
+        pin.setSingleLine(true);
+        pin.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        pin.setHint(firstSetup ? "أنشئ كلمة مرور للمكتب" : "أدخل كلمة مرور المكتب");
+        new AlertDialog.Builder(this)
+                .setTitle(firstSetup ? "إنشاء كلمة مرور مكتب التوزيع" : "دخول مكتب التوزيع")
+                .setMessage(firstSetup ? "أنشئ كلمة مرور خاصة بهذا الجهاز. لا تستخدم كلمة مرور حساباتك الأخرى." : "هذه اللوحة مخصصة لمسؤول التوزيع.")
+                .setView(pin)
+                .setNegativeButton("إلغاء", null)
+                .setPositiveButton(firstSetup ? "حفظ" : "دخول", (dialog, which) -> {
+                    String value = pin.getText().toString();
+                    if (value.trim().length() < 6) {
+                        Toast.makeText(this, "كلمة المرور يجب أن تكون 6 أحرف على الأقل", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    String hash = hashPin(value);
+                    if (firstSetup) {
+                        getPreferences(MODE_PRIVATE).edit().putString("distribution_pin_hash", hash).apply();
+                        showDistributionPanel();
+                    } else if (hash.equals(savedHash)) {
+                        showDistributionPanel();
+                    } else {
+                        Toast.makeText(this, "كلمة المرور غير صحيحة", Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+    }
+
+    private String hashPin(String value) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] bytes = digest.digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder out = new StringBuilder();
+            for (byte b : bytes) out.append(String.format(Locale.US, "%02x", b));
+            return out.toString();
+        } catch (Exception e) { return ""; }
+    }
+
+    private void showDistributionPanel() {
+        prepareUtilityScreen("مكتب التوزيع");
+        addText(content, "لوحة إدارة KING SHRYAN", 16, PALE_GOLD, true);
+        addText(content, "الدخول محلي على هذا الجهاز فقط. حماية الرفع السحابي تحتاج مصادقة على الخادم أيضاً.", 11, Color.rgb(220,185,110), false);
+        addUtilityRow("إضافة أغنية", "اختيار ملف صوتي من الهاتف", () ->
+                showInfoScreen("إضافة أغنية", "واجهة اختيار الملف جاهزة كخطوة تالية. لم يتم ربط الرفع إلى TeraBox أو خادم التخزين بعد."));
+        addUtilityRow("إدارة المكتبة", "مراجعة الأغاني المنشورة", () ->
+                showInfoScreen("إدارة المكتبة", "إدارة المكتبة السحابية ستعمل بعد ربط واجهة التخزين."));
+        addUtilityRow("إحصائيات الاستماع", "عدد الأغاني والمستمعين", () ->
+                showInfoScreen("الإحصائيات", "لا توجد إحصائيات سحابية حتى الآن."));
     }
 
     private void showHome() {
