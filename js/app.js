@@ -525,21 +525,82 @@ if (distributionForm) distributionForm.addEventListener("submit", async event =>
   const submit = document.getElementById("distribution-upload-submit");
   if (!file) { status.textContent = "اختر ملف الأغنية أولاً."; return; }
   if (file.size > 100 * 1024 * 1024) { status.textContent = "حجم الملف أكبر من 100 ميغابايت."; return; }
+
   submit.disabled = true;
+  let uploadId = "";
+  let objectKey = "";
   try {
-    status.textContent = "جارٍ تجهيز الرفع...";
-    const response = await fetch("/api/upload-url", {method:"POST",headers:{"Content-Type":"application/json","x-distribution-pin":pin},body:JSON.stringify({fileName:file.name,contentType:file.type||"application/octet-stream",size:file.size,artist})});
-    const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error(data.message || "تعذر تجهيز الرفع.");
-    status.textContent = "جارٍ رفع الأغنية...";
-    const result = await fetch(data.uploadUrl,{method:"PUT",headers:{"Content-Type":file.type||"application/octet-stream"},body:file});
-    if (!result.ok) throw new Error("فشل رفع الملف إلى التخزين (HTTP "+result.status+"). قد يحتاج إعداد CORS لحاوية التخزين.");
-    status.textContent = "تم الرفع. جارٍ تحديث المكتبة...";
+    const api = async (payload) => {
+      const response = await fetch("/api/multipart-upload", {
+        method: "POST",
+        headers: {"Content-Type":"application/json","x-distribution-pin":pin},
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.message || "تعذر الاتصال بخدمة الرفع.");
+      return data;
+    };
+
+    status.textContent = "جارٍ تجهيز رفع آمن ومجزأ...";
+    const init = await api({
+      action:"init", fileName:file.name, contentType:file.type || "application/octet-stream",
+      size:file.size, artist
+    });
+    uploadId = init.uploadId;
+    objectKey = init.key;
+
+    const partSize = 8 * 1024 * 1024;
+    const partCount = Math.ceil(file.size / partSize);
+    const completed = [];
+
+    for (let partNumber = 1; partNumber <= partCount; partNumber++) {
+      const begin = (partNumber - 1) * partSize;
+      const chunk = file.slice(begin, Math.min(begin + partSize, file.size));
+      let uploaded = false;
+      let lastError;
+
+      for (let attempt = 1; attempt <= 5 && !uploaded; attempt++) {
+        try {
+          const signed = await api({
+            action:"part-url", key:objectKey, uploadId, partNumber
+          });
+          const result = await fetch(signed.uploadUrl, {
+            method:"PUT",
+            headers:{"Content-Type":file.type || "application/octet-stream"},
+            body:chunk
+          });
+          if (!result.ok) throw new Error("HTTP " + result.status);
+          const etag = result.headers.get("ETag");
+          if (!etag) throw new Error("لم يصل تأكيد الجزء من التخزين.");
+          completed.push({PartNumber:partNumber, ETag:etag});
+          uploaded = true;
+        } catch (error) {
+          lastError = error;
+          if (attempt < 5) {
+            status.textContent = "الاتصال ضعيف؛ إعادة الجزء " + partNumber + " من " + partCount + " (محاولة " + (attempt + 1) + " من 5)...";
+            await new Promise(resolve => setTimeout(resolve, Math.min(1000 * Math.pow(2, attempt - 1), 12000)));
+          }
+        }
+      }
+      if (!uploaded) throw new Error("تعذر رفع الجزء " + partNumber + " بعد عدة محاولات. أعد المحاولة والملف نفسه.");
+      const percent = Math.round((partNumber / partCount) * 100);
+      status.textContent = "تم رفع " + percent + "% (" + partNumber + " من " + partCount + " أجزاء).";
+    }
+
+    status.textContent = "اكتمل إرسال الملف؛ جارٍ تثبيت الأغنية في المكتبة...";
+    await api({action:"complete", key:objectKey, uploadId, parts:completed});
+    uploadId = "";
     await loadCatalog();
-    status.textContent = "تم رفع الأغنية وإضافتها للمكتبة.";
+    status.textContent = "تم رفع الأغنية وإضافتها للمكتبة بنجاح.";
     document.getElementById("distribution-audio-file").value = "";
-  } catch (error) { status.textContent = error.message || "تعذر رفع الأغنية."; }
-  finally { submit.disabled = false; }
+  } catch (error) {
+    if (uploadId && objectKey) {
+      api({action:"abort", key:objectKey, uploadId}).catch(() => {});
+    }
+    status.textContent = (error.message || "تعذر رفع الأغنية.") + " يمكنك إعادة المحاولة.";
+  } finally {
+    submit.disabled = false;
+  }
 });
 
 const clearFavoritesButton = $("clear-favorites");
