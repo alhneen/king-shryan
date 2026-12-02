@@ -515,6 +515,32 @@ $("phone-picker").addEventListener("click", function (event) {
   }
 }, true);
 
+const distributionForm = document.getElementById("distribution-upload-form");
+if (distributionForm) distributionForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = document.getElementById("distribution-upload-status");
+  const file = document.getElementById("distribution-audio-file").files[0];
+  const pin = document.getElementById("distribution-pin").value;
+  const artist = document.getElementById("distribution-artist").value.trim() || "KING SHRYAN";
+  const submit = document.getElementById("distribution-upload-submit");
+  if (!file) { status.textContent = "اختر ملف الأغنية أولاً."; return; }
+  if (file.size > 100 * 1024 * 1024) { status.textContent = "حجم الملف أكبر من 100 ميغابايت."; return; }
+  submit.disabled = true;
+  try {
+    status.textContent = "جارٍ تجهيز الرفع...";
+    const response = await fetch("/api/upload-url", {method:"POST",headers:{"Content-Type":"application/json","x-distribution-pin":pin},body:JSON.stringify({fileName:file.name,contentType:file.type||"application/octet-stream",size:file.size,artist})});
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.message || "تعذر تجهيز الرفع.");
+    status.textContent = "جارٍ رفع الأغنية...";
+    const result = await fetch(data.uploadUrl,{method:"PUT",headers:{"Content-Type":file.type||"application/octet-stream"},body:file});
+    if (!result.ok) throw new Error("فشل رفع الملف إلى التخزين (HTTP "+result.status+"). قد يحتاج إعداد CORS لحاوية التخزين.");
+    status.textContent = "تم الرفع. جارٍ تحديث المكتبة...";
+    await loadCatalog();
+    status.textContent = "تم رفع الأغنية وإضافتها للمكتبة.";
+    document.getElementById("distribution-audio-file").value = "";
+  } catch (error) { status.textContent = error.message || "تعذر رفع الأغنية."; }
+  finally { submit.disabled = false; }
+});
 loadCatalog();
 
 if ("serviceWorker" in navigator) {
