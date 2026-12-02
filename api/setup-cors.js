@@ -43,6 +43,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ok:true,bucket:bucketName,bucketAccess:bucket.bucketType,corsRule:uploadRule.corsRuleName,message:"CORS enabled for KING SHRYAN uploads."});
   } catch(error) {
     console.error("B2 Native CORS setup failed",error);
-    return res.status(500).json({ok:false,error:"B2_CORS_SETUP_ERROR"});
+    return res.status(500).json({ok:false,error:"B2_CORS_SETUP_ERROR",detail:String(error && error.message || error)});
   }
 };
