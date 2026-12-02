@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
     });
     const authData=await auth.json();
     if(!auth.ok) return res.status(502).json({ok:false,error:"B2_AUTH_FAILED",detail:authData});
-    const base=authData.apiUrl+"/b2api/v4/";
+    const base=authData.apiInfo.storageApi.apiUrl+"/b2api/v4/";
     const list=await fetch(base+"b2_list_buckets",{
       method:"POST",
       headers:{Authorization:authData.authorizationToken,"Content-Type":"application/json"},
