@@ -18,7 +18,7 @@ module.exports = async function handler(req, res) {
     let rules="";
     if(existing.ok) {
       const xml=await existing.text();
-      rules=(xml.match(/<CORSRule>[\\s\\S]*?<\\/CORSRule>/g)||[]).join("");
+      rules=(xml.match(/<CORSRule>[\s\S]*?<\/CORSRule>/g)||[]).join("");
     }
     if(!rules.includes("<AllowedOrigin>https://king-shryan.vercel.app</AllowedOrigin>")) {
       rules += "<CORSRule><ID>KINGSHRYANUPLOAD</ID><AllowedOrigin>https://king-shryan.vercel.app</AllowedOrigin><AllowedMethod>PUT</AllowedMethod><AllowedMethod>GET</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule>";
@@ -44,18 +44,18 @@ function signingKey(s,d,r){return hmac(hmac(hmac(hmac("AWS4"+s,d),r),"s3"),"aws4
 async function signedRequest(o){
   const body=o.body||"";
   const now=new Date();
-  const amz=now.toISOString().replace(/[:-]|\\.\\d{3}/g,"");
+  const amz=now.toISOString().replace(/[:-]|\.\d{3}/g,"");
   const date=amz.slice(0,8);
   const payload=hash(body);
   const headers={"host":o.host,"x-amz-content-sha256":payload,"x-amz-date":amz};
   if(o.contentType) headers["content-type"]=o.contentType;
   const names=Object.keys(headers).sort();
-  const canonicalHeaders=names.map(k=>k+":"+headers[k]+"\\n").join("");
+  const canonicalHeaders=names.map(k=>k+":"+headers[k]+"\n").join("");
   const signed=names.join(";");
   const query="cors=";
-  const canonical=o.method+"\\n"+o.path+"\\n"+query+"\\n"+canonicalHeaders+"\\n"+signed+"\\n"+payload;
+  const canonical=o.method+"\n"+o.path+"\n"+query+"\n"+canonicalHeaders+"\n"+signed+"\n"+payload;
   const scope=date+"/"+o.region+"/s3/aws4_request";
-  const stringToSign="AWS4-HMAC-SHA256\\n"+amz+"\\n"+scope+"\\n"+hash(canonical);
+  const stringToSign="AWS4-HMAC-SHA256\n"+amz+"\n"+scope+"\n"+hash(canonical);
   const sig=crypto.createHmac("sha256",signingKey(o.secret,date,o.region)).update(stringToSign).digest("hex");
   const auth="AWS4-HMAC-SHA256 Credential="+o.keyId+"/"+scope+", SignedHeaders="+signed+", Signature="+sig;
   return fetch("https://"+o.host+o.path+"?cors",{method:o.method,headers:{...headers,Authorization:auth},body:o.method==="PUT"?body:undefined});
